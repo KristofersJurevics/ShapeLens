@@ -8,7 +8,7 @@ Open index.html alongside engine.js in a modern browser. Replace the demo with t
 
 ## Command line
 
-Use Node.js 22 or 24 from the repository root.
+Use Node.js 22 or 24 from the repository root. The CLI accepts UTF-8 JSON files with or without a leading byte order mark.
 
     node cli.js examples/v1.json examples/v2.json > report.json
 

@@ -3,7 +3,7 @@ const compare = require('./engine')
 const fs = require('node:fs')
 const args = process.argv.slice(2)
 const parse = file => {
-  const input = fs.readFileSync(file, 'utf8')
+  const input = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')
   try {
     return JSON.parse(input)
   } catch (error) {

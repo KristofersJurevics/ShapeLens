@@ -38,3 +38,22 @@ test('CLI identifies the file with invalid JSON',()=>{
     fs.rmSync(directory, {recursive: true, force: true})
   }
 })
+test('CLI accepts UTF-8 BOMs on either JSON input',()=>{
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'shapelens-'))
+  const baseline = path.join(directory, 'baseline.json')
+  const candidate = path.join(directory, 'candidate.json')
+  const run = (before, after) => spawnSync(process.execPath, ['cli.js', before, after], {encoding: 'utf8'})
+  try {
+    fs.writeFileSync(baseline, '\uFEFF' + fs.readFileSync('examples/v1.json', 'utf8'))
+    fs.writeFileSync(candidate, '\uFEFF' + fs.readFileSync('examples/v2.json', 'utf8'))
+    const expected = run('examples/v1.json', 'examples/v2.json')
+    for (const [before, after] of [[baseline, 'examples/v2.json'], ['examples/v1.json', candidate], [baseline, candidate]]) {
+      const result = run(before, after)
+      assert.equal(result.status, 1)
+      assert.equal(result.stdout, expected.stdout)
+      assert.equal(result.stderr, '')
+    }
+  } finally {
+    fs.rmSync(directory, {recursive: true, force: true})
+  }
+})
